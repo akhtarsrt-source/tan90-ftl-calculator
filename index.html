@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tan90 FTL Cost Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eeece3; --panel:#ffffff; --ink:#20242b; --ink-soft:#565f6b; --line:#c9c4b4; --track:#ddd8c8;
+  --accent:#e2a72e; --accent-text:#8a5a00; --accent-tint:#f6e6bd; --good:#2f7d4f; --bad:#b23b3b;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#181a1e; --panel:#212328; --ink:#e9e6dc; --ink-soft:#a9a290; --line:#3a3d3f; --track:#33363a;
+    --accent:#e2a72e; --accent-text:#f0b93e; --accent-tint:#3a3017; --good:#5fb184; --bad:#e07a7a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#181a1e; --panel:#212328; --ink:#e9e6dc; --ink-soft:#a9a290; --line:#3a3d3f; --track:#33363a;
+  --accent:#e2a72e; --accent-text:#f0b93e; --accent-tint:#3a3017; --good:#5fb184; --bad:#e07a7a; color-scheme:dark;
+}
+*{box-sizing:border-box;}
+body{background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5;
+  padding-inline:16px; padding-block:26px 56px; margin:0; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1240px; margin:0 auto;}
+header{display:flex; align-items:baseline; justify-content:space-between; gap:8px 24px; flex-wrap:wrap;
+  padding-bottom:16px; border-bottom:3px solid var(--ink); margin-bottom:24px;}
+h1{font-family:var(--font-display); font-weight:700; font-size:clamp(30px,5vw,44px); line-height:1; margin:0;}
+.tag{font-size:13px; color:var(--ink-soft); max-width:460px;}
+.stack{display:flex; flex-direction:column; gap:22px;}
+.panel{background:var(--panel); border:1px solid var(--line); min-width:0;}
+.panel-head{padding:14px 20px; border-bottom:1px solid var(--line); font-family:var(--font-display); font-size:20px; font-weight:600;
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
+.panel-head small{font-family:var(--font-body); font-size:12px; font-weight:400; color:var(--ink-soft);}
+.panel-body{padding:18px 20px;}
+.hint{font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin:12px 0 0;}
+.row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px 14px;}
+.field label{display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px;}
+input[type=text]{width:100%; padding:9px 10px; border:1px solid var(--line); background:transparent; color:var(--ink);
+  font-family:var(--font-body); font-size:14px; font-variant-numeric:tabular-nums; border-radius:0;}
+input:focus, button:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.loc{font-size:12px; color:var(--ink-soft); margin-top:4px; min-height:18px;}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:18px;}
+.stat{background:var(--panel); padding:12px 14px;}
+.stat .k{font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft);}
+.stat .v{font-family:var(--font-display); font-size:28px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums;}
+.scroll{overflow-x:auto;}
+table{border-collapse:collapse; width:100%; font-size:13.5px; font-variant-numeric:tabular-nums;}
+th, td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap;}
+th{font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); font-weight:600; border-bottom:2px solid var(--ink); vertical-align:bottom; white-space:normal; min-width:70px;}
+th:first-child, td:first-child{text-align:left;}
+td.total{font-weight:600; font-size:15px;}
+#costTable{max-width:820px;}
+tr.best td{background:var(--accent-tint);}
+tr.nofit td{color:var(--ink-soft); opacity:.55;}
+.badge{display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:1px 6px; margin-left:6px; background:var(--ink); color:var(--paper);}
+.badge.min{background:var(--accent); color:#20242b;}
+.badge.warn{background:transparent; color:var(--bad); border:1px solid var(--bad);}
+.btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+button{font-family:var(--font-body); font-size:14px; padding:9px 16px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer;}
+button.primary{background:var(--ink); color:var(--paper);}
+button.del{border:none; padding:4px 8px; font-size:18px; color:var(--ink-soft);}
+.lanes input[type=text]{padding:6px 8px; font-size:13px; min-width:90px;}
+.lanes td, .lanes th{padding:6px 8px;}
+.lanes td.area{text-align:left; font-size:12px; color:var(--ink-soft); white-space:normal; min-width:120px;}
+.veh input[type=text]{padding:6px 8px; font-size:13px; min-width:80px;}
+.veh td:first-child input{min-width:210px;}
+details > summary{cursor:pointer; list-style:none; padding:14px 20px; font-family:var(--font-display); font-size:20px; font-weight:600;}
+details > summary::before{content:"+ "; color:var(--accent-text);}
+details[open] > summary::before{content:"− ";}
+details[open] > summary{border-bottom:1px solid var(--line);}
+.note{font-size:12px; color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tan90 FTL Cost Sheet</h1>
+  <div class="tag">Full-truck-load cost by vehicle for any pincode-to-pincode lane. Distances are estimated from pincode prefixes; enter the actual road km when you know it.</div>
+</header>
+<div class="stack">
+
+<section class="panel">
+  <div class="panel-head">Route and load <small>Load is optional — it marks which vehicles fit</small></div>
+  <div class="panel-body">
+    <div class="row">
+      <div class="field"><label for="src">From pincode</label><input type="text" id="src" inputmode="numeric" maxlength="6" value="421308"><div class="loc" id="srcLoc"></div></div>
+      <div class="field"><label for="dst">To pincode</label><input type="text" id="dst" inputmode="numeric" maxlength="6" value="560035"><div class="loc" id="dstLoc"></div></div>
+      <div class="field"><label for="ovr">Road km override</label><input type="text" id="ovr" inputmode="decimal" placeholder="optional"></div>
+      <div class="field"><label for="ldW">Load weight (kg)</label><input type="text" id="ldW" inputmode="decimal" placeholder="optional"></div>
+      <div class="field"><label for="ldV">Load volume (CBM)</label><input type="text" id="ldV" inputmode="decimal" placeholder="optional"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Straight-line</div><div class="v" id="sLine">–</div></div>
+      <div class="stat"><div class="k">Road distance</div><div class="v" id="sRoad">–</div></div>
+      <div class="stat"><div class="k">Transit</div><div class="v" id="sDays">–</div></div>
+      <div class="stat"><div class="k" id="sBestK">Cheapest vehicle</div><div class="v" id="sBest">–</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">FTL cost by vehicle <small id="costNote"></small></div>
+  <div class="panel-body scroll"><table id="costTable"></table>
+    <p class="hint">Final cost uses whichever is highest: road km × rate, the minimum km per day × rate, or the vehicle's minimum charge — plus fuel, toll, loading and GST from Settings.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">Lane rate card <small>Total FTL cost per vehicle for each lane</small></div>
+  <div class="panel-body">
+    <div class="scroll"><table class="lanes" id="laneTable"></table></div>
+    <div class="btns"><button type="button" id="addLane">Add lane</button><button type="button" id="csvLane">Download CSV</button><button type="button" id="clearLane">Clear lanes</button></div>
+  </div>
+</section>
+
+<details class="panel" id="setPanel">
+  <summary>Settings and vehicles</summary>
+  <div class="panel-body">
+    <div class="row" id="optGrid"></div>
+    <p class="hint" id="optNotes"></p>
+    <div class="scroll" style="margin-top:18px"><table class="veh" id="vehTable"></table></div>
+    <div class="btns"><button type="button" id="addVeh">Add vehicle</button><button type="button" id="resetAll">Reset to defaults</button></div>
+    <p class="hint">Rates and minimum charges are estimates — replace them with your transporter's quotes. Changes are saved in this browser only.</p>
+  </div>
+</details>
+
+</div>
+</div>
+<script>
+const HUBS = {"421":[19.2813,73.0483,"Thane / Bhiwandi / Kalyan",3],"110":[28.6139,77.209,"Delhi",3],"121":[28.4089,77.3178,"Faridabad",3],"122":[28.4595,77.0266,"Gurugram",3],"124":[28.8955,76.6066,"Rohtak",3],"125":[29.1492,75.7217,"Hisar",3],"131":[28.9931,77.0151,"Sonipat",3],"132":[29.6857,76.9905,"Karnal",3],"133":[30.3782,76.7767,"Ambala",3],"134":[30.7046,76.7179,"Panchkula",3],"135":[30.129,77.2674,"Yamunanagar",3],"140":[30.681,76.726,"Mohali",3],"141":[30.901,75.8573,"Ludhiana",3],"142":[30.8158,75.1711,"Moga",3],"143":[31.634,74.8723,"Amritsar",3],"144":[31.326,75.5762,"Jalandhar",3],"146":[31.5344,75.9119,"Hoshiarpur",3],"147":[30.3398,76.3869,"Patiala",3],"151":[30.211,74.9455,"Bathinda",3],"152":[30.9331,74.6225,"Firozpur",3],"160":[30.7333,76.7794,"Chandigarh",3],"171":[31.1048,77.1734,"Shimla",3],"173":[30.9045,77.0967,"Solan",3],"174":[31.335,76.7566,"Bilaspur HP",3],"175":[31.708,76.9318,"Mandi",3],"176":[32.1024,76.2708,"Kangra",3],"177":[31.4685,76.2708,"Una HP",3],"180":[32.7266,74.857,"Jammu",3],"182":[32.9159,75.1416,"Udhampur",3],"184":[32.3701,75.5237,"Kathua",3],"190":[34.0837,74.7973,"Srinagar",3],"194":[34.1526,77.5771,"Leh",3],"201":[28.6692,77.4538,"Ghaziabad/Noida",3],"202":[27.8974,78.088,"Aligarh",3],"206":[26.7855,79.0215,"Etawah",3],"208":[26.4499,80.3319,"Kanpur",3],"210":[25.4763,80.3372,"Banda",3],"211":[25.4358,81.8463,"Prayagraj",3],"221":[25.3176,82.9739,"Varanasi",3],"224":[26.7799,82.1409,"Ayodhya",3],"226":[26.8467,80.9462,"Lucknow",3],"227":[26.9269,81.1899,"Barabanki",3],"229":[26.2309,81.2334,"Raebareli",3],"231":[25.146,82.569,"Mirzapur",3],"241":[27.399,80.1307,"Hardoi",3],"243":[28.367,79.4304,"Bareilly",3],"247":[29.8543,77.888,"Roorkee",3],"248":[30.3165,78.0322,"Dehradun",3],"249":[30.7268,78.4354,"Rishikesh",3],"250":[28.9845,77.7064,"Meerut",3],"261":[27.5619,80.6821,"Sitapur",3],"263":[29.3803,79.4636,"Nainital",3],"272":[26.8148,82.7315,"Basti",3],"273":[26.7606,83.3732,"Gorakhpur",3],"274":[26.5024,83.7791,"Deoria",3],"276":[26.0685,83.1836,"Azamgarh",3],"277":[25.7581,84.1487,"Ballia",3],"281":[27.4924,77.6737,"Mathura",3],"282":[27.1767,78.0081,"Agra",3],"284":[25.4484,78.5685,"Jhansi",3],"301":[27.1591,76.618,"Alwar",3],"302":[26.9124,75.7873,"Jaipur",3],"305":[26.4499,74.6399,"Ajmer",3],"311":[25.3407,74.6313,"Bhilwara",3],"313":[24.5854,73.7125,"Udaipur",3],"321":[27.2173,77.4901,"Bharatpur",3],"324":[25.1721,75.8648,"Kota",3],"334":[27.2152,75.6421,"Sikar",3],"335":[29.9094,73.88,"Sri Ganganagar",3],"342":[26.2389,73.0243,"Jodhpur",3],"344":[25.7521,71.3961,"Barmer",3],"345":[26.9157,70.9083,"Jaisalmer",3],"360":[22.3039,70.8022,"Rajkot",3],"362":[21.5222,70.4579,"Junagadh",3],"364":[21.7645,72.1519,"Bhavnagar",3],"370":[23.242,69.6669,"Bhuj",3],"380":[23.0225,72.5714,"Ahmedabad",3],"384":[23.6,72.42,"Mehsana",3],"388":[22.6939,72.8615,"Nadiad",3],"390":[22.3072,73.1812,"Vadodara",3],"391":[22.5645,72.9289,"Anand",3],"393":[21.7051,72.9959,"Bharuch",3],"395":[21.1702,72.8311,"Surat",3],"396":[20.3888,72.8317,"Valsad",3],"400":[19.076,72.8777,"Mumbai",3],"401":[19.4259,72.8225,"Bhiwandi",3],"403":[15.2993,74.124,"Goa",3],"411":[18.5204,73.8567,"Pune",3],"413":[18.5089,74.525,"Solapur",3],"414":[19.0952,74.7496,"Ahmednagar",3],"415":[17.6805,74.0183,"Satara",3],"416":[16.705,74.2433,"Kolhapur",3],"422":[19.9975,73.7898,"Nashik",3],"424":[20.9042,74.7749,"Dhule",3],"425":[21.0077,75.5626,"Jalgaon",3],"431":[19.8762,75.3433,"Aurangabad",3],"440":[21.1458,79.0882,"Nagpur",3],"441":[20.7453,78.6022,"Wardha",3],"442":[19.9615,79.2961,"Chandrapur",3],"444":[20.932,77.7523,"Akola",3],"445":[20.3888,78.1204,"Yavatmal",3],"452":[22.7196,75.8577,"Indore",3],"456":[23.1765,75.7885,"Ujjain",3],"462":[23.2599,77.4126,"Bhopal",3],"470":[22.0574,78.9382,"Chhindwara",3],"474":[26.2183,78.1828,"Gwalior",3],"482":[23.1793,79.9864,"Jabalpur",3],"485":[24.5854,81.3041,"Satna",3],"486":[24.3358,81.6337,"Rewa",3],"492":[21.2514,81.6296,"Raipur",3],"495":[22.0797,82.1391,"Bilaspur CG",3],"496":[22.0925,82.68,"Korba",3],"497":[23.12,83.2,"Ambikapur",3],"500":[17.385,78.4867,"Hyderabad",3],"503":[18.6725,78.0941,"Nizamabad",3],"504":[19.6667,78.5333,"Adilabad",3],"505":[18.4386,79.1288,"Karimnagar",3],"506":[17.9784,79.5941,"Warangal",3],"507":[17.2473,80.1514,"Khammam",3],"508":[17.0575,79.269,"Nalgonda",3],"509":[16.7488,78.0011,"Mahbubnagar",3],"515":[14.6819,77.6006,"Anantapur",3],"516":[14.4673,78.8242,"Kadapa",3],"517":[13.1067,79.1,"Chittoor",3],"518":[15.8281,78.0373,"Kurnool",3],"520":[16.5062,80.648,"Vijayawada",3],"522":[16.3067,80.4365,"Guntur",3],"523":[15.5057,80.0499,"Ongole",3],"524":[14.4426,79.9865,"Nellore",3],"530":[17.6868,83.2185,"Visakhapatnam",3],"531":[17.3086,82.0359,"Kakinada",3],"532":[18.2949,83.8938,"Srikakulam",3],"533":[16.9891,82.2475,"Rajahmundry",3],"534":[16.7107,81.1005,"Eluru",3],"535":[18.1067,83.4116,"Vizianagaram",3],"560":[12.9716,77.5946,"Bengaluru",3],"563":[13.1358,78.1298,"Kolar",3],"570":[12.2958,76.6394,"Mysuru",3],"572":[13.3379,77.1173,"Tumkur",3],"573":[13.0068,76.1004,"Hassan",3],"575":[12.9141,74.856,"Mangaluru",3],"576":[13.3409,74.7421,"Udupi",3],"577":[13.9299,75.5681,"Shivamogga",3],"580":[15.3647,75.124,"Hubballi",3],"583":[15.3647,76.4653,"Ballari",3],"584":[17.3297,76.8343,"Kalaburagi",3],"585":[16.1667,76.9558,"Raichur",3],"586":[16.8244,75.7154,"Bagalkot",3],"590":[16.8302,74.5089,"Belagavi",3],"600":[13.0827,80.2707,"Chennai",3],"605":[11.9139,79.8145,"Puducherry",3],"613":[10.787,79.1378,"Thanjavur",3],"614":[10.787,79.1378,"Kumbakonam",3],"620":[10.7905,78.7047,"Tiruchirappalli",3],"623":[9.3639,78.8395,"Ramanathapuram",3],"624":[10.3624,77.9695,"Dindigul",3],"625":[9.9252,78.1198,"Madurai",3],"627":[8.7139,77.7567,"Tirunelveli",3],"629":[8.0883,77.5385,"Nagercoil",3],"632":[12.9165,79.1325,"Vellore",3],"635":[12.5186,78.2137,"Krishnagiri",3],"636":[11.6643,78.146,"Salem",3],"637":[11.341,78.1234,"Namakkal",3],"638":[11.341,77.7172,"Erode",3],"641":[11.0168,76.9558,"Coimbatore",3],"670":[11.8745,75.3704,"Kannur",3],"673":[11.2588,75.7804,"Kozhikode",3],"678":[10.7867,76.6548,"Palakkad",3],"680":[10.5276,76.2144,"Thrissur",3],"682":[9.9312,76.2673,"Kochi",3],"685":[9.8493,77.1025,"Idukki",3],"686":[9.5916,76.5222,"Kottayam",3],"691":[8.8932,76.6141,"Kollam",3],"695":[8.5241,76.9366,"Thiruvananthapuram",3],"700":[22.5726,88.3639,"Kolkata",3],"711":[22.5697,88.3697,"Howrah",3],"713":[23.5204,87.3119,"Durgapur",3],"734":[26.7271,88.3953,"Siliguri",3],"737":[27.3389,88.6065,"Gangtok",3],"744":[11.6234,92.7265,"Port Blair",3],"751":[20.2961,85.8245,"Bhubaneswar",3],"752":[19.8135,85.8312,"Puri",3],"753":[20.4625,85.883,"Cuttack",3],"756":[21.4934,86.9335,"Balasore",3],"760":[19.3149,84.7941,"Berhampur",3],"768":[21.4934,83.975,"Sambalpur",3],"769":[22.2604,84.8536,"Rourkela",3],"781":[26.1445,91.7362,"Guwahati",3],"783":[26.4526,90.5583,"Bongaigaon",3],"785":[27.4728,94.912,"Dibrugarh",3],"786":[27.4924,95.3376,"Tinsukia",3],"788":[24.8333,92.7789,"Silchar",3],"790":[27.5859,91.8594,"Tawang",3],"791":[27.0844,93.6053,"Itanagar",3],"792":[28.1667,94.8,"Pasighat",3],"793":[25.5788,91.8933,"Shillong",3],"794":[25.467,90.2172,"Tura",3],"795":[24.817,93.9368,"Imphal",3],"796":[23.7271,92.7176,"Aizawl",3],"797":[27.0844,93.6053,"Dimapur",3],"798":[26.323,94.5153,"Mokokchung",3],"799":[23.8315,91.2868,"Agartala",3],"800":[25.5941,85.1376,"Patna",3],"813":[25.2445,87.2672,"Bhagalpur",3],"823":[24.7955,84.9994,"Gaya",3],"825":[23.9925,85.363,"Hazaribagh",3],"826":[23.7957,86.4304,"Dhanbad",3],"828":[23.6693,86.1511,"Bokaro",3],"831":[22.8046,86.2029,"Jamshedpur",3],"834":[23.3441,85.3096,"Ranchi",3],"842":[26.1197,85.391,"Muzaffarpur",3],"846":[26.596,85.4907,"Sitamarhi",3],"848":[25.4182,86.1272,"Begusarai",3],"10":[28.6,77.2,"Delhi region (approx)",2],"11":[28.6139,77.209,"Delhi region",2],"12":[28.45,76.8,"Haryana",2],"13":[29,76.3,"Haryana",2],"14":[31,75.5,"Punjab",2],"15":[30.6,75,"Punjab",2],"16":[30.73,76.78,"Chandigarh area",2],"17":[31.5,77,"Himachal Pradesh",2],"18":[33,75.5,"J&K",2],"19":[34,74.8,"J&K",2],"20":[27.9,78,"West UP",2],"21":[26,81.5,"Central UP",2],"22":[26.4,82.5,"East UP",2],"23":[26.8,82.5,"East UP",2],"24":[28.5,79,"Rohilkhand",2],"25":[29.5,78,"Uttarakhand",2],"26":[26.8,80.9,"Lucknow region",2],"27":[27,83.3,"East UP",2],"28":[27.2,77.9,"Agra region",2],"29":[29.5,79,"Uttarakhand/UP border",2],"30":[27,75.8,"Rajasthan",2],"31":[26.9,73,"Rajasthan",2],"32":[25,75.5,"Rajasthan",2],"33":[26.5,74,"Rajasthan",2],"34":[27.6,75.1,"Rajasthan",2],"35":[20.4283,72.8397,"Daman & Diu / DNH",2],"36":[23,69.5,"Kutch/Gujarat",2],"37":[22.3,72,"Gujarat",2],"38":[23,72.5,"Gujarat",2],"39":[21.5,73,"South Gujarat",2],"40":[19.1,72.9,"Mumbai region",2],"41":[18.7,74,"West Maharashtra",2],"42":[19.9,74.5,"North Maharashtra",2],"43":[19.9,76.5,"Marathwada",2],"44":[20.9,78.5,"Vidarbha",2],"45":[23.3,77.5,"MP",2],"46":[22.9,76.5,"MP",2],"47":[24,78.5,"MP",2],"48":[23.5,80.5,"MP",2],"49":[21.5,81.8,"Chhattisgarh",2],"50":[17.4,78.5,"Telangana",2],"51":[17,79.5,"Telangana",2],"52":[16.3,80.5,"Coastal AP",2],"53":[17,82,"Coastal AP",2],"54":[17.9784,79.5941,"Telangana (Warangal belt)",2],"55":[17,80.5,"AP (Krishna-Guntur belt)",2],"56":[13,77.6,"Karnataka",2],"57":[12.5,76.5,"South Karnataka",2],"58":[15.5,75.5,"North Karnataka",2],"59":[16.5,75,"North Karnataka",2],"60":[13,80.2,"Tamil Nadu",2],"61":[11.341,77.7172,"TN (Erode/Salem belt)",2],"62":[9.9,78.1,"South TN",2],"63":[10.8,78.7,"Central TN",2],"64":[11.5,77.5,"West TN",2],"65":[9.9195,78.12,"TN (Madurai region)",2],"66":[8.7642,78.1348,"TN/Kerala border (Tirunelveli)",2],"67":[10,76.3,"Kerala",2],"68":[10,76.3,"Kerala",2],"69":[8.8,76.7,"South Kerala",2],"70":[22.6,88.4,"Kolkata region",2],"71":[22.5,88.3,"Howrah/Hooghly",2],"72":[23,88.5,"West Bengal",2],"73":[23.5,87.5,"West Bengal",2],"74":[26.5,88.5,"North Bengal",2],"75":[20.5,85.8,"Odisha",2],"76":[19.8,84.5,"South Odisha",2],"77":[21.5,84,"West Odisha",2],"78":[26.1,91.7,"Assam",2],"79":[25.5,93,"NE states",2],"80":[25.6,85.1,"Bihar",2],"81":[25,87,"East Bihar",2],"82":[24.8,85,"South Bihar",2],"83":[23.4,85.3,"Jharkhand",2],"84":[24.5,84.5,"Bihar",2],"85":[26,86.5,"North Bihar",2],"86":[24.5,87,"Jharkhand/Bihar border",2],"87":[26.5,86,"North Bihar",2],"88":[26,87.5,"Bihar-WB border",2],"89":[25.5,87,"East Bihar",2],"1":[29,77,"North zone",1],"2":[27,79,"North-central zone",1],"3":[26,74,"Rajasthan/Gujarat zone",1],"4":[20,76,"Maharashtra/MP zone",1],"5":[16.5,79,"South-central zone",1],"6":[11.5,78.5,"South zone",1],"7":[22.5,86.5,"East zone",1],"8":[25,85.5,"Bihar/Jharkhand zone",1],"9":[26,88,"NE / army zone",1]};
+const DEFAULT_VEHICLES = [
+ {name:"Tata Ace / mini truck",payload:900,l:213,w:146,h:146,rate:18,minCharge:1500},
+ {name:"Bolero Pickup / Dost",payload:1500,l:244,w:168,h:152,rate:22,minCharge:2000},
+ {name:"Tata 407 (10 ft)",payload:2500,l:305,w:183,h:183,rate:28,minCharge:3000},
+ {name:"14 ft (Eicher)",payload:4000,l:427,w:183,h:198,rate:35,minCharge:5000},
+ {name:"17 ft",payload:5000,l:518,w:183,h:213,rate:42,minCharge:6500},
+ {name:"19 ft",payload:7000,l:579,w:213,h:213,rate:48,minCharge:8000},
+ {name:"20 ft container",payload:7000,l:610,w:244,h:244,rate:52,minCharge:9000},
+ {name:"20 ft Flat bed",payload:10000,l:610,w:244,h:240,rate:50,minCharge:9000},
+ {name:"22 ft",payload:8000,l:671,w:229,h:213,rate:55,minCharge:10000},
+ {name:"24 ft",payload:9500,l:732,w:244,h:244,rate:60,minCharge:11000},
+ {name:"24 ft Multi Axle",payload:15000,l:732,w:244,h:244,rate:70,minCharge:14000},
+ {name:"32 ft SXL (single axle)",payload:7000,l:975,w:244,h:244,rate:68,minCharge:14000},
+ {name:"32 ft MXL (multi axle)",payload:15000,l:975,w:244,h:244,rate:80,minCharge:17000},
+ {name:"32 ft triple axle",payload:21000,l:975,w:244,h:259,rate:95,minCharge:20000},
+ {name:"40 ft Flat bed",payload:27000,l:1219,w:244,h:240,rate:105,minCharge:24000}
+];
+const DEFAULT_OPTS = {roadFactor:1.25, fuelPct:1, tollKm:0, loading:0, gstPct:0, minKmDay:250, kmDay:350, eff:85};
+const OPT_FIELDS = [
+ ['roadFactor','Road distance factor'], ['fuelPct','Fuel surcharge (%)'], ['tollKm','Toll and permits (Rs/km)'],
+ ['loading','Loading + unloading (Rs per vehicle)'], ['gstPct','GST (%)'], ['minKmDay','Minimum billable km per day'],
+ ['kmDay','Average km per day'], ['eff','Usable cargo space (%)']
+];
+const DEFAULT_LANES = [["421308","560035",""],["560035","110001",""],["400001","600001",""],["411001","380001",""],["700001","500001",""]];
+const KEY = 'tan90-ftl-cost-sheet-v1';
+
+const $ = id => document.getElementById(id);
+function pnum(v){ return parseFloat(String(v == null ? '' : v).replace(/,/g, '')); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const inr = n => 'Rs ' + Math.round(n).toLocaleString('en-IN');
+const n0 = n => Math.round(n).toLocaleString('en-IN');
+const n1 = n => n.toLocaleString('en-IN', {minimumFractionDigits:1, maximumFractionDigits:1});
+
+let state = load();
+function load(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+  return {
+    vehicles: (s && Array.isArray(s.vehicles) && s.vehicles.length)
+      ? s.vehicles.map(v => v.minCharge != null ? v : {...v, minCharge: (DEFAULT_VEHICLES.find(d => d.name === v.name) || {minCharge: 0}).minCharge})
+      : DEFAULT_VEHICLES.map(v => ({...v})),
+    opts: (({minKm, ...rest}) => ({...DEFAULT_OPTS, ...rest}))((s && s.opts) || {}),
+    lanes: (s && Array.isArray(s.lanes)) ? s.lanes : DEFAULT_LANES.map(l => l.slice()),
+    src: s && s.src != null ? s.src : '421308', dst: s && s.dst != null ? s.dst : '560035'
+  };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function locate(pin){
+  for (const n of [3,2,1]){ const h = HUBS[pin.slice(0,n)]; if (h && h[3] === n) return {lat:h[0], lon:h[1], name:h[2], prec:['','zone','region','city'][n]}; }
+  return null;
+}
+function hav(a, b){
+  const R = 6371, r = d => d*Math.PI/180;
+  const s = Math.sin(r(b.lat-a.lat)/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lon-a.lon)/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function opts(){ const o = {}; for (const [k] of OPT_FIELDS){ const n = pnum(state.opts[k]); o[k] = isNaN(n) ? DEFAULT_OPTS[k] : n; } return o; }
+function vehicles(){
+  return state.vehicles.map(v => ({name: v.name || 'Vehicle', payload: pnum(v.payload) || 0, l: pnum(v.l) || 0, w: pnum(v.w) || 0, h: pnum(v.h) || 0, rate: pnum(v.rate) || 0, minCharge: pnum(v.minCharge) || 0}));
+}
+function route(src, dst, ovr, o){
+  const valid = p => /^\d{6}$/.test(p);
+  const a = valid(src) ? locate(src) : null, b = valid(dst) ? locate(dst) : null;
+  if (!a || !b) return {a, b, km: null};
+  const line = hav(a, b);
+  const km = ovr > 0 ? ovr : Math.max(1, Math.round(line * o.roadFactor));
+  return {a, b, line, km, manual: ovr > 0, days: Math.ceil(km / o.kmDay) + 1};
+}
+function cost(v, km, o){
+  // Freight = the highest of: actual km × rate, minimum km per running day × rate, vehicle minimum charge
+  const billKm = Math.max(km, o.minKmDay * Math.ceil(km / o.kmDay));
+  const base = Math.max(km * v.rate, billKm * v.rate, v.minCharge), fuel = base * o.fuelPct/100, toll = km * o.tollKm, load = o.loading;
+  const sub = base + fuel + toll + load, gst = sub * o.gstPct/100;
+  return {billKm, base, fuel, toll, load, gst, total: sub + gst};
+}
+const cbm = (v, o) => v.l * v.w * v.h / 1e6 * o.eff / 100;
+
+function renderQuote(){
+  const o = opts(), vs = vehicles();
+  const src = $('src').value.trim(), dst = $('dst').value.trim();
+  const r = route(src, dst, pnum($('ovr').value), o);
+  $('srcLoc').textContent = r.a ? r.a.name + ' · ' + r.a.prec + ' match' : (src.length === 6 ? 'Not a valid pincode' : '');
+  $('dstLoc').textContent = r.b ? r.b.name + ' · ' + r.b.prec + ' match' : (dst.length === 6 ? 'Not a valid pincode' : '');
+  if (r.km == null){
+    ['sLine','sRoad','sDays','sBest'].forEach(id => $(id).textContent = '–');
+    $('costTable').innerHTML = '<tr><td class="note">Enter two 6-digit pincodes to see costs.</td></tr>'; $('costNote').textContent = ''; return;
+  }
+  $('sLine').textContent = n0(r.line) + ' km';
+  $('sRoad').textContent = n0(r.km) + ' km';
+  $('sDays').textContent = r.days + (r.days === 1 ? ' day' : ' days');
+  $('costNote').textContent = (r.manual ? 'Using your road km' : 'Estimated road km') + ' · ' + n0(r.km) + ' km';
+  const W = pnum($('ldW').value), V = pnum($('ldV').value), hasLoad = W > 0 || V > 0;
+  const rows = vs.map(v => {
+    const c = cost(v, r.km, o), cap = cbm(v, o);
+    const fits = (!(W > 0) || v.payload >= W) && (!(V > 0) || cap >= V);
+    return {v, c, cap, fits};
+  });
+  const pool = rows.filter(x => !hasLoad || x.fits);
+  const best = pool.length ? pool.reduce((a, b) => b.c.total < a.c.total ? b : a) : null;
+  $('sBestK').textContent = hasLoad ? 'Cheapest vehicle that fits' : 'Cheapest vehicle';
+  $('sBest').textContent = best ? inr(best.c.total) : 'None fits';
+  $('sBest').title = best ? best.v.name : '';
+  let h = '<tr><th>Vehicle</th><th>Payload (kg)</th><th>Usable space (CBM)</th><th>Final FTL cost</th></tr>';
+  rows.forEach(x => {
+    const isBest = x === best;
+    const tag = isBest ? '<span class="badge">' + (hasLoad ? 'Best fit' : 'Cheapest') + '</span>' : (hasLoad && !x.fits ? '<span class="badge warn">Too small</span>' : '');
+    h += `<tr class="${isBest ? 'best' : (hasLoad && !x.fits ? 'nofit' : '')}"><td>${esc(x.v.name)}${tag}</td><td>${n0(x.v.payload)}</td><td>${n1(x.cap)}</td><td class="total">${inr(x.c.total)}</td></tr>`;
+  });
+  $('costTable').innerHTML = h;
+}
+
+function laneRows(){
+  const o = opts(), vs = vehicles();
+  return state.lanes.map(l => {
+    const r = route(String(l[0]).trim(), String(l[1]).trim(), pnum(l[2]), o);
+    return {l, r, costs: r.km == null ? null : vs.map(v => cost(v, r.km, o).total)};
+  });
+}
+function renderLanes(){
+  const vs = vehicles();
+  let h = '<tr><th>From pincode</th><th>To pincode</th><th>Road km override</th><th>From area</th><th>To area</th><th>Distance (km)</th><th>Transit (days)</th>' +
+    vs.map(v => `<th>${esc(v.name)}</th>`).join('') + '<th></th></tr>';
+  laneRows().forEach((x, i) => {
+    h += `<tr><td><input type="text" data-li="${i}" data-lk="0" value="${esc(x.l[0])}" maxlength="6" inputmode="numeric" aria-label="Lane ${i+1} from pincode"></td>` +
+      `<td><input type="text" data-li="${i}" data-lk="1" value="${esc(x.l[1])}" maxlength="6" inputmode="numeric" aria-label="Lane ${i+1} to pincode"></td>` +
+      `<td><input type="text" data-li="${i}" data-lk="2" value="${esc(x.l[2])}" placeholder="optional" inputmode="decimal" aria-label="Lane ${i+1} road km override"></td>` +
+      `<td class="area">${x.r.a ? esc(x.r.a.name) : ''}</td><td class="area">${x.r.b ? esc(x.r.b.name) : ''}</td>` +
+      `<td data-out="km">${x.r.km != null ? n0(x.r.km) : ''}</td><td data-out="d">${x.r.km != null ? x.r.days : ''}</td>` +
+      (x.costs ? x.costs.map(c => `<td>${inr(c)}</td>`).join('') : vs.map(() => '<td></td>').join('')) +
+      `<td><button type="button" class="del" data-ldel="${i}" aria-label="Remove lane ${i+1}">&times;</button></td></tr>`;
+  });
+  $('laneTable').innerHTML = h;
+}
+function laneCsv(){
+  const vs = vehicles(), q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = [['From pincode','To pincode','From area','To area','Distance (km)','Transit (days)', ...vs.map(v => v.name + ' (Rs)')].map(q).join(',')];
+  laneRows().forEach(x => { if (x.r.km == null) return;
+    lines.push([x.l[0], x.l[1], x.r.a.name, x.r.b.name, Math.round(x.r.km), x.r.days, ...x.costs.map(Math.round)].map(q).join(',')); });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'FTL lane rate card.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderSettings(){
+  $('optGrid').innerHTML = OPT_FIELDS.map(([k, label]) => `<div class="field"><label for="opt_${k}">${label}</label><input type="text" id="opt_${k}" data-opt="${k}" value="${esc(state.opts[k])}"></div>`).join('');
+  $('optNotes').textContent = 'Minimum billable km per day applies to each running day (road km ÷ average km per day, rounded up). Road factor 1.25 matched known road distances on test lanes (your Load Planner uses 1.35). Fuel 1% and zero toll, loading and GST follow your Load Planner settings. Indian truck freight GST is usually 5% (RCM) or 12% (forward charge).';
+  renderVehTable();
+}
+function renderVehTable(){
+  const o = opts();
+  let h = '<tr><th>Vehicle type</th><th>Payload (kg)</th><th>Length (cm)</th><th>Width (cm)</th><th>Height (cm)</th><th>Rate (Rs/km)</th><th>Min charge (Rs)</th><th>Usable space</th><th></th></tr>';
+  state.vehicles.forEach((v, i) => {
+    const f = k => `<td><input type="text" data-vi="${i}" data-vk="${k}" value="${esc(v[k])}" aria-label="${esc(v.name)} ${k}"></td>`;
+    const c = pnum(v.l) * pnum(v.w) * pnum(v.h) / 1e6 * o.eff / 100;
+    h += `<tr>${f('name')}${f('payload')}${f('l')}${f('w')}${f('h')}${f('rate')}${f('minCharge')}<td data-cbm="${i}">${isNaN(c) ? '' : n1(c) + ' CBM'}</td><td><button type="button" class="del" data-vdel="${i}" aria-label="Remove ${esc(v.name)}">&times;</button></td></tr>`;
+  });
+  $('vehTable').innerHTML = h;
+}
+function refreshCbm(){
+  const o = opts();
+  state.vehicles.forEach((v, i) => { const c = pnum(v.l) * pnum(v.w) * pnum(v.h) / 1e6 * o.eff / 100; const td = document.querySelector(`[data-cbm="${i}"]`); if (td) td.textContent = isNaN(c) ? '' : n1(c) + ' CBM'; });
+}
+function updateLaneOutputs(){ // re-render lane table but keep focus
+  const a = document.activeElement, li = a && a.dataset.li, lk = a && a.dataset.lk, pos = a && a.selectionStart;
+  renderLanes();
+  if (li != null){ const el = document.querySelector(`[data-li="${li}"][data-lk="${lk}"]`); if (el){ el.focus(); try{ el.setSelectionRange(pos, pos); }catch(e){} } }
+}
+function all(){ renderQuote(); updateLaneOutputs(); save(); }
+
+['src','dst','ovr','ldW','ldV'].forEach(id => $(id).addEventListener('input', () => { state.src = $('src').value; state.dst = $('dst').value; renderQuote(); save(); }));
+$('laneTable').addEventListener('input', e => { const t = e.target; if (t.dataset.li == null) return; state.lanes[+t.dataset.li][+t.dataset.lk] = t.value; updateLaneOutputs(); save(); });
+$('laneTable').addEventListener('click', e => { const b = e.target.closest('[data-ldel]'); if (!b) return; state.lanes.splice(+b.dataset.ldel, 1); renderLanes(); save(); });
+$('addLane').onclick = () => { state.lanes.push(['', '', '']); renderLanes(); save(); const ins = document.querySelectorAll('[data-lk="0"]'); ins[ins.length-1].focus(); };
+$('clearLane').onclick = () => { state.lanes = [['', '', '']]; renderLanes(); save(); };
+$('csvLane').onclick = laneCsv;
+$('optGrid').addEventListener('input', e => { const k = e.target.dataset.opt; if (!k) return; state.opts[k] = e.target.value; refreshCbm(); all(); });
+$('vehTable').addEventListener('input', e => { const t = e.target; if (t.dataset.vi == null) return; state.vehicles[+t.dataset.vi][t.dataset.vk] = t.value; refreshCbm(); all(); });
+$('vehTable').addEventListener('click', e => { const b = e.target.closest('[data-vdel]'); if (!b) return; state.vehicles.splice(+b.dataset.vdel, 1); renderVehTable(); all(); });
+$('addVeh').onclick = () => { state.vehicles.push({name:'New vehicle', payload:'', l:'', w:'', h:'', rate:'', minCharge:''}); renderVehTable(); all(); };
+$('resetAll').onclick = () => { state.vehicles = DEFAULT_VEHICLES.map(v => ({...v})); state.opts = {...DEFAULT_OPTS}; renderSettings(); all(); };
+
+$('src').value = state.src; $('dst').value = state.dst;
+renderSettings(); renderQuote(); renderLanes();
+</script>
+</body>
+</html>
