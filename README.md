@@ -1,1 +1,1 @@
-# tan90-ftl-calculator
+# ftl-calculator
